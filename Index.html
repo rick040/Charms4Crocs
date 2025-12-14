@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Charms4Crocs | Custom Charm Shop</title>
+    
+    <!-- Google Fonts: Fredoka for Headings, Space Mono for details -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@300;400;600;700&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Tailwind Configuration -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            purple: '#6A5ACD', // Electric Purple
+                            green: '#CCFF00',  // Acid Green
+                            dark: '#1A1A1A',
+                            light: '#F9F9F5',  // Cream
+                            pink: '#FF69B4',
+                            gray: '#E5E5E5'
+                        }
+                    },
+                    fontFamily: {
+                        heading: ['Fredoka', 'sans-serif'],
+                        mono: ['Space Mono', 'monospace'],
+                    },
+                    boxShadow: {
+                        'neo': '5px 5px 0px 0px rgba(26,26,26,1)',
+                        'neo-hover': '8px 8px 0px 0px rgba(106,90,205,1)',
+                        'neo-sm': '3px 3px 0px 0px rgba(26,26,26,1)',
+                        'floating': '0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04)',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Base Styles */
+        body {
+            background-color: #F9F9F5;
+            background-image: radial-gradient(#6A5ACD 0.5px, transparent 0.5px);
+            background-size: 20px 20px;
+        }
+
+        /* Marquee Animation */
+        .marquee-container { overflow: hidden; white-space: nowrap; }
+        .marquee-content { display: inline-block; animation: marquee 20s linear infinite; }
+        @keyframes marquee { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+
+        /* Utilities */
+        .hide-scroll::-webkit-scrollbar { display: none; }
+        .hide-scroll { -ms-overflow-style: none; scrollbar-width: none; }
+
+        /* Interactions */
+        .product-card { transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1); cursor: pointer; }
+        .product-card:hover { transform: translate(-3px, -3px); box-shadow: 8px 8px 0px 0px #1A1A1A; }
+        
+        .btn-press:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0px 0px rgba(26,26,26,1); }
+
+        /* Animations */
+        .float-anim { animation: float 6s ease-in-out infinite; }
+        .float-anim-delay { animation: float 6s ease-in-out infinite 3s; }
+        @keyframes float { 0% { transform: translateY(0px); } 50% { transform: translateY(-15px); } 100% { transform: translateY(0px); } }
+
+        .pop-anim { animation: pop 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+        @keyframes pop { 0% { transform: scale(1); } 50% { transform: scale(1.2); } 100% { transform: scale(1); } }
+
+        /* Cart Drawer Animation */
+        .drawer-enter { transform: translateX(100%); }
+        .drawer-enter-active { transform: translateX(0); transition: transform 0.3s ease-out; }
+        .drawer-exit { transform: translateX(0); }
+        .drawer-exit-active { transform: translateX(100%); transition: transform 0.3s ease-in; }
+    </style>
+</head>
+<body class="font-heading text-brand-dark antialiased selection:bg-brand-green selection:text-brand-dark flex flex-col min-h-screen">
+
+    <!-- ANNOUNCEMENT BAR -->
+    <div class="bg-brand-purple text-white py-2 border-b-2 border-brand-dark overflow-hidden relative z-50">
+        <div class="marquee-container font-mono text-sm font-bold uppercase tracking-widest">
+            <div class="marquee-content">
+                <span>⚡ Free Shipping on Orders Over €50 ⚡ World Wide Shipping ⚡ Custom Designs Available ⚡ Buy 2 Get 1 Free ⚡ New Drops Every Friday ⚡ Free Shipping on Orders Over €50 ⚡ World Wide Shipping ⚡ Custom Designs Available ⚡ Buy 2 Get 1 Free ⚡ New Drops Every Friday ⚡</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- NAVIGATION -->
+    <nav class="sticky top-0 z-40 bg-brand-light/95 backdrop-blur-sm border-b-2 border-brand-dark px-4 py-3">
+        <div class="max-w-7xl mx-auto flex justify-between items-center">
+            <!-- Mobile Menu Toggle -->
+            <button class="md:hidden text-2xl btn-press" onclick="app.toggleMobileMenu()">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+
+            <!-- Logo -->
+            <a href="#" onclick="app.navigate('home'); return false;" class="flex items-center gap-2 group">
+                <div class="w-10 h-10 bg-brand-green rounded-full border-2 border-brand-dark flex items-center justify-center shadow-neo-sm group-hover:rotate-12 transition-transform">
+                    <i class="fa-solid fa-bolt text-brand-purple"></i>
+                </div>
+                <span class="text-2xl font-bold tracking-tight">Charms4Crocs</span>
+            </a>
+
+            <!-- Desktop Links -->
+            <div class="hidden md:flex gap-8 font-mono font-bold text-sm">
+                <a href="#" onclick="app.navigate('shop'); return false;" class="hover:text-brand-purple hover:underline decoration-wavy underline-offset-4">SHOP ALL</a>
+                <a href="#" onclick="app.navigate('shop', 'new'); return false;" class="hover:text-brand-purple hover:underline decoration-wavy underline-offset-4">NEW DROPS</a>
+                <a href="#" onclick="app.navigate('custom'); return false;" class="hover:text-brand-purple hover:underline decoration-wavy underline-offset-4">CUSTOM</a>
+                <a href="#" onclick="app.navigate('about'); return false;" class="hover:text-brand-purple hover:underline decoration-wavy underline-offset-4">ABOUT US</a>
+            </div>
+
+            <!-- Actions -->
+            <div class="flex items-center gap-4">
+                <div class="relative group cursor-pointer" id="cart-btn" onclick="app.toggleCart()">
+                    <i class="fa-solid fa-bag-shopping text-2xl group-hover:text-brand-purple transition-colors"></i>
+                    <span id="cart-count" class="absolute -top-2 -right-2 bg-brand-green border-2 border-brand-dark text-xs font-bold w-6 h-6 rounded-full flex items-center justify-center shadow-sm">0</span>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- MAIN CONTENT AREA (SPA VIEWS) -->
+    <main id="main-content" class="flex-grow">
+        <!-- Views will be injected here by JS -->
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="bg-brand-dark text-white pt-20 pb-10 border-t-2 border-brand-dark mt-auto">
+        <div class="max-w-7xl mx-auto px-4 grid grid-cols-1 md:grid-cols-4 gap-12 mb-16">
+            <div class="col-span-1 md:col-span-2">
+                <div class="flex items-center gap-2 mb-6">
+                    <div class="w-10 h-10 bg-brand-green rounded-full border-2 border-white flex items-center justify-center">
+                        <i class="fa-solid fa-bolt text-brand-purple"></i>
+                    </div>
+                    <span class="text-2xl font-bold">Charms4Crocs</span>
+                </div>
+                <p class="font-mono text-gray-400 mb-6 max-w-sm">
+                    Based in the Netherlands. We bring the heat to your feet. The #1 destination for custom, parody, and street style jibbitz.
+                </p>
+                <div class="flex gap-4">
+                    <a href="#" class="w-10 h-10 bg-white text-brand-dark rounded-full flex items-center justify-center hover:bg-brand-purple hover:text-white transition-colors"><i class="fa-brands fa-instagram"></i></a>
+                    <a href="#" class="w-10 h-10 bg-white text-brand-dark rounded-full flex items-center justify-center hover:bg-brand-purple hover:text-white transition-colors"><i class="fa-brands fa-tiktok"></i></a>
+                </div>
+            </div>
+            <div>
+                <h4 class="font-mono font-bold text-brand-green mb-6 uppercase tracking-widest">Shop</h4>
+                <ul class="space-y-3 font-bold">
+                    <li><a href="#" onclick="app.navigate('shop'); return false;" class="hover:text-brand-purple transition-colors">All Charms</a></li>
+                    <li><a href="#" onclick="app.navigate('shop'); return false;" class="hover:text-brand-purple transition-colors">Bundles</a></li>
+                </ul>
+            </div>
+            <div>
+                <h4 class="font-mono font-bold text-brand-green mb-6 uppercase tracking-widest">Support</h4>
+                <ul class="space-y-3 font-mono text-sm text-gray-300">
+                    <li><a href="#" onclick="app.navigate('about'); return false;" class="hover:text-white transition-colors">FAQ</a></li>
+                    <li><a href="#" onclick="app.navigate('custom'); return false;" class="hover:text-white transition-colors">Contact Us</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="max-w-7xl mx-auto px-4 pt-8 border-t border-gray-800 text-center font-mono text-xs text-gray-500">
+            <p>&copy; 2025 Charms4Crocs. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <!-- CART DRAWER -->
+    <div id="cart-drawer-overlay" class="fixed inset-0 bg-black/50 z-50 hidden transition-opacity opacity-0" onclick="app.toggleCart()"></div>
+    <div id="cart-drawer" class="fixed top-0 right-0 h-full w-full md:w-[450px] bg-white z-50 transform translate-x-full transition-transform duration-300 border-l-2 border-brand-dark shadow-2xl flex flex-col">
+        <!-- Cart Header -->
+        <div class="p-6 border-b-2 border-brand-dark flex justify-between items-center bg-brand-light">
+            <h2 class="text-2xl font-black uppercase">Your Bag <span class="text-brand-purple">.</span></h2>
+            <button onclick="app.toggleCart()" class="text-2xl hover:text-brand-purple rotate-0 hover:rotate-90 transition-transform">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+        
+        <!-- Cart Items -->
+        <div id="cart-items-container" class="flex-1 overflow-y-auto p-6 space-y-6">
+            <!-- Items injected here -->
+            <div class="text-center py-20 opacity-50 font-mono">
+                <i class="fa-solid fa-basket-shopping text-4xl mb-4"></i>
+                <p>Your bag is empty.</p>
+                <button onclick="app.toggleCart(); app.navigate('shop')" class="mt-4 underline">Start Shopping</button>
+            </div>
+        </div>
+
+        <!-- Cart Footer -->
+        <div class="p-6 border-t-2 border-brand-dark bg-brand-light">
+            <div class="flex justify-between mb-2 font-mono text-sm">
+                <span>Subtotal</span>
+                <span id="cart-subtotal">€0.00</span>
+            </div>
+            <div class="flex justify-between mb-6 font-bold text-xl">
+                <span>Total</span>
+                <span id="cart-total">€0.00</span>
+            </div>
+            <button onclick="app.goToCheckout()" class="w-full bg-brand-green text-brand-dark py-4 rounded-xl font-bold border-2 border-brand-dark shadow-neo hover:bg-brand-purple hover:text-white hover:shadow-neo-hover transition-all btn-press uppercase tracking-widest">
+                Checkout Now
+            </button>
+        </div>
+    </div>
+
+    <!-- TOAST NOTIFICATION -->
+    <div id="toast" class="fixed top-24 right-4 bg-brand-dark text-white px-6 py-4 rounded-xl shadow-neo border-l-4 border-brand-green transform translate-x-64 opacity-0 transition-all duration-300 z-[60] flex items-center gap-3 pointer-events-none">
+        <div class="bg-brand-green text-brand-dark rounded-full w-6 h-6 flex items-center justify-center text-xs">
+            <i class="fa-solid fa-check"></i>
+        </div>
+        <div>
+            <h4 class="font-bold text-sm">Added to Bag!</h4>
+            <p class="text-xs font-mono text-gray-300">Keep sticking around.</p>
+        </div>
+    </div>
+
+    <!-- MOBILE NAV BOTTOM -->
+    <div class="fixed bottom-4 left-4 right-4 bg-brand-dark text-white rounded-2xl p-4 flex justify-around items-center md:hidden z-40 shadow-neo border-2 border-white/20">
+        <button onclick="app.navigate('home')" class="text-brand-green text-xl"><i class="fa-solid fa-house"></i></button>
+        <button onclick="app.navigate('shop')" class="text-gray-400 text-xl hover:text-white"><i class="fa-solid fa-grid-2"></i></button>
+        <div class="w-12 h-12 bg-brand-purple rounded-full -mt-10 border-4 border-brand-dark flex items-center justify-center shadow-lg relative cursor-pointer" onclick="app.toggleCart()">
+            <i class="fa-solid fa-bag-shopping text-white"></i>
+            <span id="mobile-cart-count" class="absolute top-0 right-0 w-4 h-4 bg-brand-green text-brand-dark text-[10px] font-bold rounded-full flex items-center justify-center">0</span>
+        </div>
+        <button onclick="app.navigate('custom')" class="text-gray-400 text-xl hover:text-white"><i class="fa-solid fa-wand-magic-sparkles"></i></button>
+        <button onclick="app.navigate('about')" class="text-gray-400 text-xl hover:text-white"><i class="fa-solid fa-user"></i></button>
+    </div>
+
+    <!-- JAVASCRIPT APPLICATION LOGIC -->
+    <script>
+        // --- DATA SOURCE ---
+        const products = [
+            { id: 1, name: "Gamer Controller", price: 3.99, category: "street", image: "https://images.unsplash.com/photo-1592840496011-8b3412a1331c?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80", desc: "For the console kings and queens. Detailed rubber finish." },
+            { id: 2, name: "Iced Out Bear", price: 5.99, category: "luxury", image: "https://images.unsplash.com/photo-1589156229687-496a31ad1d1f?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80", desc: "Drip too hard. Rhinestone encrusted bear for maximum shine." },
+            { id: 3, name: "Spicy Noodle", price: 4.50, category: "street", image: "https://images.unsplash.com/photo-1594007773226-c56784d5d9c6?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80", desc: "Hotter than your mixtape. Classic cup noodle aesthetics." },
+            { id: 4, name: "Cyber Skull", price: 4.99, category: "metal", image: "https://images.unsplash.com/photo-1620215712497-c812c3f73620?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80", desc: "Neon green details on a matte black skull base." },
+            { id: 5, name: "Kawaii Cloud", price: 2.99, category: "anime", image: "https://images.unsplash.com/photo-1534447677768-be436bb09401?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80", desc: "Soft vibes only. Pastel blue with a happy face." },
+            { id: 6, name: "Luxury Bag", price: 6.99, category: "luxury", image: "https://images.unsplash.com/photo-1584917865442-de89df76afd3?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80", desc: "Boujee on a budget. The iconic monogram look." },
+            { id: 7, name: "Sneaker Head", price: 4.99, category: "street", image: "https://images.unsplash.com/photo-1600269452121-4f2416e55c28?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80", desc: "A shoe for your shoe. Meta fashion at its finest." },
+            { id: 8, name: "Demon Mask", price: 5.50, category: "anime", image: "https://images.unsplash.com/photo-1616781298492-34327705191b?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80", desc: "Slayer vibes. Intricate painting on high quality PVC." },
+            { id: 9, name: "Lucky Cat", price: 4.50, category: "anime", image: "https://images.unsplash.com/photo-1542291026-7eec264c27ff?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80", desc: "Bring good fortune to your walk. Gold finish." },
+        ];
+
+        // --- APP CONTROLLER ---
+        const app = {
+            state: {
+                cart: [],
+                currentView: 'home',
+                filter: 'all'
+            },
+
+            // Navigation Logic
+            navigate: function(view, param = null) {
+                this.state.currentView = view;
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+                
+                const main = document.getElementById('main-content');
+                
+                if (view === 'home') this.renderHome(main);
+                else if (view === 'shop') this.renderShop(main, param);
+                else if (view === 'product') this.renderProductDetail(main, param);
+                else if (view === 'custom') this.renderCustom(main);
+                else if (view === 'about') this.renderAbout(main);
+                else if (view === 'checkout') this.renderCheckout(main);
+                else if (view === 'success') this.renderSuccess(main);
+            },
+
+            // --- VIEW RENDERERS ---
+
+            renderHome: function(container) {
+                container.innerHTML = `
+                    <!-- HERO -->
+                    <header class="relative overflow-hidden pt-12 pb-20 px-4">
+                        <div class="max-w-7xl mx-auto grid md:grid-cols-2 gap-12 items-center">
+                            <div class="relative z-10 text-center md:text-left">
+                                <div class="inline-block bg-brand-green px-4 py-1 rounded-full border-2 border-brand-dark font-mono text-xs font-bold mb-4 shadow-neo-sm transform -rotate-2">#1 CHARM SHOP IN NL 🇳🇱</div>
+                                <h1 class="text-6xl md:text-8xl font-black leading-none mb-6 text-brand-dark">LEVEL UP <br><span class="text-brand-purple drop-shadow-[4px_4px_0_rgba(26,26,26,1)]">YOUR KICKS</span></h1>
+                                <p class="font-mono text-gray-600 mb-8 max-w-md mx-auto md:mx-0 text-lg">The freshest custom charms for your favorite clogs. Street style, luxury parody, and fully unique designs.</p>
+                                <div class="flex flex-col sm:flex-row gap-4 justify-center md:justify-start">
+                                    <button onclick="app.navigate('shop')" class="bg-brand-dark text-white px-8 py-4 rounded-xl font-bold border-2 border-brand-dark shadow-neo hover:bg-brand-purple hover:shadow-neo-hover hover:-translate-y-1 transition-all btn-press">START SHOPPING</button>
+                                </div>
+                            </div>
+                            <div class="relative h-[400px] flex justify-center items-center">
+                                <div class="absolute w-64 h-64 bg-brand-purple/20 rounded-full blur-3xl top-0 right-0"></div>
+                                <div class="absolute w-64 h-64 bg-brand-green/30 rounded-full blur-3xl bottom-0 left-0"></div>
+                                <div class="relative z-10 w-full h-full flex justify-center items-center">
+                                    <img src="https://images.unsplash.com/photo-1601924638867-3a677e8b3f11?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" class="w-64 h-auto md:w-80 object-cover rounded-3xl border-4 border-brand-dark shadow-neo bg-white rotate-3 float-anim" alt="Croc with charms">
+                                    <div class="absolute top-10 right-10 md:right-20 bg-white p-2 rounded-full border-2 border-brand-dark shadow-neo-sm -rotate-12 float-anim-delay"><div class="w-16 h-16 bg-brand-pink rounded-full flex items-center justify-center text-3xl">👾</div></div>
+                                    <div class="absolute bottom-10 left-10 md:left-20 bg-white p-2 rounded-full border-2 border-brand-dark shadow-neo-sm rotate-12 float-anim"><div class="w-20 h-20 bg-brand-green rounded-full flex items-center justify-center text-3xl">🔥</div></div>
+                                </div>
+                            </div>
+                        </div>
+                    </header>
+
+                    <!-- FEATURED GRID -->
+                    <section class="py-16 px-4 max-w-7xl mx-auto border-t-2 border-brand-dark bg-white">
+                        <div class="flex justify-between items-end mb-10">
+                            <h2 class="text-4xl font-black">TRENDING NOW</h2>
+                            <button onclick="app.navigate('shop')" class="text-brand-purple font-mono font-bold underline decoration-wavy">View All</button>
+                        </div>
+                        <div class="grid grid-cols-2 md:grid-cols-4 gap-6">
+                            ${this.getProductsHTML(products.slice(0, 4))}
+                        </div>
+                    </section>
+                `;
+            },
+
+            renderShop: function(container, filter = 'all') {
+                this.state.filter = filter === 'new' ? 'street' : (filter || 'all'); // Simple mock logic for 'new'
+                
+                const filteredProducts = this.state.filter === 'all' 
+                    ? products 
+                    : products.filter(p => p.category === this.state.filter);
+
+                container.innerHTML = `
+                    <div class="py-12 max-w-7xl mx-auto px-4">
+                        <h1 class="text-5xl font-black mb-8 uppercase">${this.state.filter === 'all' ? 'All Charms' : this.state.filter + ' Vibes'}</h1>
+                        
+                        <!-- Filters -->
+                        <div class="flex gap-4 mb-8 overflow-x-auto pb-4 hide-scroll">
+                            <button onclick="app.navigate('shop', 'all')" class="px-6 py-2 rounded-full border-2 border-brand-dark font-bold font-mono ${this.state.filter === 'all' ? 'bg-brand-purple text-white' : 'bg-white hover:bg-gray-100'}">All</button>
+                            <button onclick="app.navigate('shop', 'street')" class="px-6 py-2 rounded-full border-2 border-brand-dark font-bold font-mono ${this.state.filter === 'street' ? 'bg-brand-purple text-white' : 'bg-white hover:bg-gray-100'}">Street</button>
+                            <button onclick="app.navigate('shop', 'luxury')" class="px-6 py-2 rounded-full border-2 border-brand-dark font-bold font-mono ${this.state.filter === 'luxury' ? 'bg-brand-purple text-white' : 'bg-white hover:bg-gray-100'}">Luxury</button>
+                            <button onclick="app.navigate('shop', 'anime')" class="px-6 py-2 rounded-full border-2 border-brand-dark font-bold font-mono ${this.state.filter === 'anime' ? 'bg-brand-purple text-white' : 'bg-white hover:bg-gray-100'}">Anime</button>
+                             <button onclick="app.navigate('shop', 'metal')" class="px-6 py-2 rounded-full border-2 border-brand-dark font-bold font-mono ${this.state.filter === 'metal' ? 'bg-brand-purple text-white' : 'bg-white hover:bg-gray-100'}">Metal</button>
+                        </div>
+
+                        <!-- Grid -->
+                        <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6 md:gap-8">
+                            ${this.getProductsHTML(filteredProducts)}
+                        </div>
+                    </div>
+                `;
+            },
+
+            renderProductDetail: function(container, productId) {
+                const product = products.find(p => p.id === productId);
+                if (!product) return this.navigate('shop');
+
+                container.innerHTML = `
+                    <div class="py-12 max-w-7xl mx-auto px-4">
+                        <button onclick="app.navigate('shop')" class="mb-8 font-mono font-bold text-gray-500 hover:text-brand-dark flex items-center gap-2">
+                            <i class="fa-solid fa-arrow-left"></i> Back to Shop
+                        </button>
+                        <div class="grid md:grid-cols-2 gap-12 bg-white p-8 rounded-3xl border-4 border-brand-dark shadow-neo">
+                            <div class="bg-gray-100 rounded-xl flex items-center justify-center p-12 border-2 border-brand-dark">
+                                <img src="${product.image}" class="w-64 h-64 object-cover drop-shadow-xl rotate-6 hover:rotate-12 transition-transform duration-500">
+                            </div>
+                            <div class="flex flex-col justify-center">
+                                <div class="inline-block bg-brand-green px-3 py-1 rounded text-xs font-bold border border-brand-dark font-mono mb-4 self-start uppercase">${product.category}</div>
+                                <h1 class="text-4xl md:text-5xl font-black mb-4 leading-none">${product.name}</h1>
+                                <p class="text-2xl font-mono font-bold text-brand-purple mb-6">€${product.price.toFixed(2)}</p>
+                                <p class="text-gray-600 font-mono mb-8 leading-relaxed">${product.desc} Made from durable, waterproof PVC with a secure backing button.</p>
+                                
+                                <div class="flex gap-4">
+                                    <button onclick="app.addToCart(${product.id})" class="flex-1 bg-brand-dark text-white py-4 rounded-xl font-bold text-lg shadow-neo hover:bg-brand-purple hover:shadow-neo-hover hover:-translate-y-1 transition-all btn-press">
+                                        ADD TO BAG
+                                    </button>
+                                </div>
+                                <div class="mt-8 flex gap-4 text-sm font-mono text-gray-500">
+                                    <span class="flex items-center gap-2"><i class="fa-solid fa-check text-brand-green"></i> In Stock</span>
+                                    <span class="flex items-center gap-2"><i class="fa-solid fa-truck text-brand-green"></i> Ships Tomorrow</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            },
+
+            renderCustom: function(container) {
+                container.innerHTML = `
+                    <div class="py-12 max-w-4xl mx-auto px-4">
+                        <h1 class="text-5xl font-black mb-6 text-center">CUSTOM ORDERS</h1>
+                        <p class="text-center font-mono text-gray-600 mb-12 max-w-lg mx-auto">Want a charm of your pet, logo, or favorite meme? We do bulk orders and custom 1-of-1 pieces.</p>
+                        
+                        <div class="bg-white p-8 md:p-12 rounded-3xl border-4 border-brand-dark shadow-neo">
+                            <form onsubmit="alert('Request sent! We will DM you shortly.'); return false;">
+                                <div class="grid md:grid-cols-2 gap-6 mb-6">
+                                    <div>
+                                        <label class="block font-mono font-bold text-sm mb-2">Name</label>
+                                        <input type="text" class="w-full bg-gray-50 border-2 border-brand-dark rounded-xl p-3 focus:outline-none focus:ring-4 focus:ring-brand-purple/20" required>
+                                    </div>
+                                    <div>
+                                        <label class="block font-mono font-bold text-sm mb-2">Email</label>
+                                        <input type="email" class="w-full bg-gray-50 border-2 border-brand-dark rounded-xl p-3 focus:outline-none focus:ring-4 focus:ring-brand-purple/20" required>
+                                    </div>
+                                </div>
+                                <div class="mb-6">
+                                    <label class="block font-mono font-bold text-sm mb-2">Idea Description</label>
+                                    <textarea rows="4" class="w-full bg-gray-50 border-2 border-brand-dark rounded-xl p-3 focus:outline-none focus:ring-4 focus:ring-brand-purple/20" placeholder="I want a charm that looks like..."></textarea>
+                                </div>
+                                <div class="mb-8">
+                                    <label class="block font-mono font-bold text-sm mb-2">Reference Image (Optional)</label>
+                                    <div class="border-2 border-dashed border-gray-300 rounded-xl p-8 text-center bg-gray-50 cursor-pointer hover:border-brand-purple">
+                                        <i class="fa-solid fa-cloud-arrow-up text-3xl text-gray-400 mb-2"></i>
+                                        <p class="text-sm font-mono text-gray-500">Click to upload</p>
+                                    </div>
+                                </div>
+                                <button type="submit" class="w-full bg-brand-green text-brand-dark py-4 rounded-xl font-bold border-2 border-brand-dark shadow-neo hover:bg-brand-purple hover:text-white transition-all btn-press">
+                                    SEND REQUEST
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                `;
+            },
+
+            renderAbout: function(container) {
+                container.innerHTML = `
+                    <div class="py-12 max-w-5xl mx-auto px-4">
+                        <div class="bg-brand-purple text-white p-12 rounded-3xl border-4 border-brand-dark shadow-neo text-center mb-12 relative overflow-hidden">
+                             <div class="relative z-10">
+                                <h1 class="text-5xl font-black mb-6">ABOUT THE CREW</h1>
+                                <p class="font-mono text-lg max-w-2xl mx-auto">Charms4Crocs started in 2024 in a small bedroom in the Netherlands. We were tired of boring jibbitz, so we started sourcing the wildest designs we could find.</p>
+                             </div>
+                             <div class="absolute top-0 left-0 w-full h-full opacity-10 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')]"></div>
+                        </div>
+
+                        <div class="grid md:grid-cols-3 gap-8">
+                            <div class="bg-white p-6 rounded-2xl border-2 border-brand-dark shadow-neo hover:-translate-y-2 transition-transform">
+                                <div class="w-12 h-12 bg-brand-green rounded-full flex items-center justify-center border-2 border-brand-dark mb-4 text-xl"><i class="fa-solid fa-rocket"></i></div>
+                                <h3 class="font-bold text-xl mb-2">Fast Shipping</h3>
+                                <p class="font-mono text-sm text-gray-600">Orders placed before 16:00 are shipped the same day via PostNL.</p>
+                            </div>
+                            <div class="bg-white p-6 rounded-2xl border-2 border-brand-dark shadow-neo hover:-translate-y-2 transition-transform">
+                                <div class="w-12 h-12 bg-brand-pink rounded-full flex items-center justify-center border-2 border-brand-dark mb-4 text-xl"><i class="fa-solid fa-star"></i></div>
+                                <h3 class="font-bold text-xl mb-2">Quality Check</h3>
+                                <p class="font-mono text-sm text-gray-600">Every charm is hand-checked for defects before packing.</p>
+                            </div>
+                            <div class="bg-white p-6 rounded-2xl border-2 border-brand-dark shadow-neo hover:-translate-y-2 transition-transform">
+                                <div class="w-12 h-12 bg-brand-purple text-white rounded-full flex items-center justify-center border-2 border-brand-dark mb-4 text-xl"><i class="fa-solid fa-earth-europe"></i></div>
+                                <h3 class="font-bold text-xl mb-2">EU Based</h3>
+                                <p class="font-mono text-sm text-gray-600">No dropshipping from China. We hold stock in NL.</p>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            },
+
+            renderCheckout: function(container) {
+                if(this.state.cart.length === 0) {
+                    this.navigate('shop');
+                    return;
+                }
+                const total = this.state.cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
+                
+                container.innerHTML = `
+                    <div class="py-12 max-w-6xl mx-auto px-4 grid md:grid-cols-2 gap-12">
+                        <!-- Order Summary -->
+                        <div>
+                            <h2 class="text-3xl font-black mb-6">ORDER SUMMARY</h2>
+                            <div class="bg-white p-6 rounded-2xl border-2 border-brand-dark shadow-neo mb-6">
+                                ${this.state.cart.map(item => `
+                                    <div class="flex items-center gap-4 mb-4 pb-4 border-b last:border-0 border-gray-100">
+                                        <div class="relative">
+                                            <img src="${item.image}" class="w-16 h-16 rounded-lg object-cover border border-brand-dark">
+                                            <span class="absolute -top-2 -right-2 bg-brand-dark text-white w-5 h-5 text-xs rounded-full flex items-center justify-center font-mono">${item.qty}</span>
+                                        </div>
+                                        <div>
+                                            <h4 class="font-bold">${item.name}</h4>
+                                            <p class="font-mono text-sm text-gray-500">€${item.price.toFixed(2)}</p>
+                                        </div>
+                                        <div class="ml-auto font-mono font-bold">€${(item.price * item.qty).toFixed(2)}</div>
+                                    </div>
+                                `).join('')}
+                                <div class="flex justify-between font-bold text-xl pt-4 border-t-2 border-brand-dark mt-4">
+                                    <span>Total</span>
+                                    <span>€${total.toFixed(2)}</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Payment Form -->
+                        <div>
+                            <h2 class="text-3xl font-black mb-6">SHIPPING INFO</h2>
+                            <form class="bg-white p-8 rounded-2xl border-2 border-brand-dark shadow-neo" onsubmit="event.preventDefault(); app.processPayment();">
+                                <div class="grid grid-cols-2 gap-4 mb-4">
+                                    <div>
+                                        <label class="block text-xs font-mono font-bold uppercase mb-1">First Name</label>
+                                        <input type="text" class="w-full bg-gray-50 border-2 border-brand-dark rounded-lg p-3" required>
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-mono font-bold uppercase mb-1">Last Name</label>
+                                        <input type="text" class="w-full bg-gray-50 border-2 border-brand-dark rounded-lg p-3" required>
+                                    </div>
+                                </div>
+                                <div class="mb-4">
+                                    <label class="block text-xs font-mono font-bold uppercase mb-1">Address</label>
+                                    <input type="text" class="w-full bg-gray-50 border-2 border-brand-dark rounded-lg p-3" required>
+                                </div>
+                                <div class="grid grid-cols-2 gap-4 mb-6">
+                                    <div>
+                                        <label class="block text-xs font-mono font-bold uppercase mb-1">City</label>
+                                        <input type="text" class="w-full bg-gray-50 border-2 border-brand-dark rounded-lg p-3" required>
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-mono font-bold uppercase mb-1">Postcode</label>
+                                        <input type="text" class="w-full bg-gray-50 border-2 border-brand-dark rounded-lg p-3" required>
+                                    </div>
+                                </div>
+
+                                <h3 class="font-bold mb-4 mt-8">PAYMENT METHOD</h3>
+                                <div class="space-y-3 mb-8">
+                                    <label class="flex items-center gap-3 p-4 border-2 border-brand-dark rounded-xl cursor-pointer hover:bg-gray-50">
+                                        <input type="radio" name="payment" class="w-5 h-5 text-brand-purple" checked>
+                                        <span class="font-bold">iDeal (NL Only)</span>
+                                        <i class="fa-solid fa-building-columns ml-auto text-gray-400"></i>
+                                    </label>
+                                    <label class="flex items-center gap-3 p-4 border-2 border-brand-dark rounded-xl cursor-pointer hover:bg-gray-50">
+                                        <input type="radio" name="payment" class="w-5 h-5 text-brand-purple">
+                                        <span class="font-bold">Credit Card</span>
+                                        <i class="fa-regular fa-credit-card ml-auto text-gray-400"></i>
+                                    </label>
+                                </div>
+
+                                <button type="submit" class="w-full bg-brand-green text-brand-dark py-4 rounded-xl font-bold border-2 border-brand-dark shadow-neo hover:bg-brand-purple hover:text-white transition-all btn-press">
+                                    PAY €${total.toFixed(2)}
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                `;
+            },
+
+            renderSuccess: function(container) {
+                container.innerHTML = `
+                    <div class="min-h-[60vh] flex flex-col items-center justify-center text-center px-4">
+                        <div class="w-24 h-24 bg-brand-green rounded-full border-4 border-brand-dark flex items-center justify-center text-5xl mb-8 shadow-neo pop-anim">
+                            <i class="fa-solid fa-check"></i>
+                        </div>
+                        <h1 class="text-5xl md:text-6xl font-black mb-4">ORDER CONFIRMED!</h1>
+                        <p class="font-mono text-xl text-gray-600 mb-8 max-w-md">Thanks for shopping with Charms4Crocs. Your order #88219 is being packed right now.</p>
+                        <button onclick="app.navigate('home')" class="bg-brand-purple text-white px-8 py-4 rounded-xl font-bold border-2 border-brand-dark shadow-neo hover:bg-brand-dark transition-all btn-press">
+                            BACK TO HOME
+                        </button>
+                    </div>
+                `;
+            },
+
+            // --- HELPER FUNCTIONS ---
+
+            getProductsHTML: function(productList) {
+                return productList.map(product => `
+                    <div onclick="app.navigate('product', ${product.id})" class="product-card bg-white rounded-2xl border-2 border-brand-dark relative group overflow-hidden h-full flex flex-col">
+                        <div class="relative bg-gray-100 p-6 flex items-center justify-center h-48 border-b-2 border-brand-dark">
+                            <div class="absolute top-3 left-3 bg-brand-light px-2 py-1 text-[10px] font-mono font-bold border border-brand-dark rounded z-10">
+                                ${product.category.toUpperCase()}
+                            </div>
+                            <img src="${product.image}" alt="${product.name}" class="w-28 h-28 object-cover rounded-xl shadow-md rotate-3 group-hover:rotate-6 transition-transform duration-300">
+                        </div>
+                        <div class="p-4 flex-grow flex flex-col justify-between">
+                            <div>
+                                <h3 class="font-bold text-lg leading-tight mb-1">${product.name}</h3>
+                                <p class="font-mono text-gray-500 text-xs truncate">${product.desc}</p>
+                            </div>
+                            <div class="flex justify-between items-center mt-4">
+                                <span class="font-mono font-bold text-lg">€${product.price.toFixed(2)}</span>
+                                <button onclick="event.stopPropagation(); app.addToCart(${product.id}, this)" class="bg-brand-green text-brand-dark w-10 h-10 rounded-full border-2 border-brand-dark flex items-center justify-center hover:bg-brand-purple hover:text-white transition-colors btn-press shadow-neo-sm z-20">
+                                    <i class="fa-solid fa-plus"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+            },
+
+            // --- CART LOGIC ---
+
+            addToCart: function(id, btnElement = null) {
+                const product = products.find(p => p.id === id);
+                const existing = this.state.cart.find(item => item.id === id);
+
+                if (existing) existing.qty++;
+                else this.state.cart.push({ ...product, qty: 1 });
+
+                this.updateCartUI();
+                this.showToast();
+
+                if (btnElement) {
+                    btnElement.classList.add('pop-anim');
+                    setTimeout(() => btnElement.classList.remove('pop-anim'), 400);
+                }
+            },
+
+            removeFromCart: function(id) {
+                this.state.cart = this.state.cart.filter(item => item.id !== id);
+                this.updateCartUI();
+            },
+
+            changeQty: function(id, delta) {
+                const item = this.state.cart.find(item => item.id === id);
+                if (item) {
+                    item.qty += delta;
+                    if (item.qty <= 0) this.removeFromCart(id);
+                    else this.updateCartUI();
+                }
+            },
+
+            updateCartUI: function() {
+                const count = this.state.cart.reduce((sum, item) => sum + item.qty, 0);
+                const total = this.state.cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
+
+                // Badge updates
+                document.getElementById('cart-count').innerText = count;
+                document.getElementById('mobile-cart-count').innerText = count;
+
+                // Cart Drawer Items
+                const list = document.getElementById('cart-items-container');
+                if (this.state.cart.length === 0) {
+                    list.innerHTML = `
+                        <div class="text-center py-20 opacity-50 font-mono">
+                            <i class="fa-solid fa-basket-shopping text-4xl mb-4"></i>
+                            <p>Your bag is empty.</p>
+                            <button onclick="app.toggleCart(); app.navigate('shop')" class="mt-4 underline">Start Shopping</button>
+                        </div>`;
+                } else {
+                    list.innerHTML = this.state.cart.map(item => `
+                        <div class="flex gap-4 items-center bg-gray-50 p-3 rounded-xl border border-brand-dark/20">
+                            <img src="${item.image}" class="w-16 h-16 rounded-lg object-cover border border-brand-dark">
+                            <div class="flex-1">
+                                <h4 class="font-bold text-sm line-clamp-1">${item.name}</h4>
+                                <p class="text-xs font-mono text-gray-500">€${item.price.toFixed(2)}</p>
+                                <div class="flex items-center gap-3 mt-2">
+                                    <button onclick="app.changeQty(${item.id}, -1)" class="w-6 h-6 bg-white border border-brand-dark rounded flex items-center justify-center hover:bg-gray-200">-</button>
+                                    <span class="font-mono text-sm font-bold">${item.qty}</span>
+                                    <button onclick="app.changeQty(${item.id}, 1)" class="w-6 h-6 bg-white border border-brand-dark rounded flex items-center justify-center hover:bg-gray-200">+</button>
+                                </div>
+                            </div>
+                            <button onclick="app.removeFromCart(${item.id})" class="text-gray-400 hover:text-red-500 p-2"><i class="fa-solid fa-trash"></i></button>
+                        </div>
+                    `).join('');
+                }
+
+                document.getElementById('cart-subtotal').innerText = '€' + total.toFixed(2);
+                document.getElementById('cart-total').innerText = '€' + total.toFixed(2);
+            },
+
+            toggleCart: function() {
+                const drawer = document.getElementById('cart-drawer');
+                const overlay = document.getElementById('cart-drawer-overlay');
+                const isClosed = drawer.classList.contains('translate-x-full');
+
+                if (isClosed) {
+                    drawer.classList.remove('translate-x-full');
+                    overlay.classList.remove('hidden');
+                    // small delay for transition opacity
+                    setTimeout(() => overlay.classList.remove('opacity-0'), 10);
+                } else {
+                    drawer.classList.add('translate-x-full');
+                    overlay.classList.add('opacity-0');
+                    setTimeout(() => overlay.classList.add('hidden'), 300);
+                }
+            },
+
+            goToCheckout: function() {
+                this.toggleCart();
+                this.navigate('checkout');
+            },
+
+            processPayment: function() {
+                // Mock processing delay
+                const btn = document.querySelector('form button');
+                const originalText = btn.innerText;
+                btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Processing...';
+                
+                setTimeout(() => {
+                    this.state.cart = [];
+                    this.updateCartUI();
+                    this.navigate('success');
+                }, 1500);
+            },
+
+            showToast: function() {
+                const toast = document.getElementById('toast');
+                toast.classList.remove('translate-x-64', 'opacity-0');
+                setTimeout(() => toast.classList.add('translate-x-64', 'opacity-0'), 2500);
+            }
+        };
+
+        // --- INIT ---
+        window.addEventListener('DOMContentLoaded', () => {
+            app.navigate('home');
+        });
+
+    </script>
+</body>
+</html>
